@@ -152,6 +152,6 @@ From a real run (`python -m voice_agent document 7`). The time on each line is l
 - Any technician can repair any appliance. Real skills and travel time are not considered.
 - A second try after no answer happens straight away. A real system would wait before calling again.
 - The two databases are not updated in one transaction. PostgreSQL is written first, because the booking matters more than the log.
-- The Gemini free tier limits calls per minute. When the limit is hit, the customer goes to a human.
+- The Gemini free tier allowed 15 requests per minute for this model when we ran it. When the limit is hit, the customer goes to a human.
 - If a customer asks two questions at once, the agent may pass both to a human even when the FAQ has the answers.
 - The safety word list is strict, so "there is no burning smell" also goes to a human.
