@@ -2,6 +2,9 @@
 
 Each `##` section is one searchable entry.
 
+## Who is calling?
+This is an automated call from the home appliance repair service, about the repair visit you booked for tomorrow.
+
 ## What is the visit charge?
 The visit charge is Rs 299. It covers the technician coming to your home and checking the appliance.
 

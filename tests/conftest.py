@@ -43,5 +43,5 @@ def fake_model(monkeypatch):
         monkeypatch.setattr(model, "understand",
                             lambda agent_line, text, slot: model.Reply(**{**NOTHING, **meanings[text]}))
         monkeypatch.setattr(model, "answer_from_faq",
-                            lambda question, language: model.FaqAnswer(found=bool(faq), answer=faq or ""))
+                            lambda question, language, appliance: model.FaqAnswer(found=bool(faq), answer=faq or ""))
     return install

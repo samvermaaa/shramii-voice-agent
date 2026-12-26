@@ -22,8 +22,8 @@ class Reply(BaseModel):
         description="What the customer wants to do with the visit. not_home: they say they will not be home "
         "but do not say whether to cancel or move it. none: the reply does not say."
     )
-    appliance_problem: Optional[str] = Field(description="The fault, in short English. null if not said.")
-    address_landmark: Optional[str] = Field(description="A place near the address. null if not said.")
+    appliance_problem: Optional[str] = Field(description="The fault, translated to short English. null if not said.")
+    address_landmark: Optional[str] = Field(description="A place near the address, translated to English. null if not said.")
     preferred_slot: Optional[Literal["09-11", "11-13", "14-16", "16-18", "any"]] = Field(
         description="Only when exactly one slot fits what they said, or 'any' if every time suits them. Otherwise null."
     )
@@ -59,15 +59,17 @@ UNDERSTAND_PROMPT = ChatPromptTemplate.from_messages([
 FAQ_PROMPT = ChatPromptTemplate.from_messages([
     ("system",
      "Answer the customer's question using only the entries below. If they do not directly answer it, set found "
-     "to false. Do not offer a related price or fact instead of an answer. Reply in {language}.\n\n{entries}"),
+     "to false. Do not offer a related price or fact instead of an answer. "
+     "If they ask two things and the entries answer both, answer both. The visit is for this appliance: "
+     "{appliance}. Reply in {language}.\n\n{entries}"),
     ("human", "{question}"),
 ])
 
 
 @lru_cache
 def _chat():
-    # Temperature 0 makes the runs repeatable enough to test. Two tries, then the graph hands over to a human.
-    return ChatGoogleGenerativeAI(model=os.environ["CHAT_MODEL"], temperature=0, timeout=30, max_retries=2)
+    # Two tries, then the graph hands over to a human.
+    return ChatGoogleGenerativeAI(model=os.environ["CHAT_MODEL"], timeout=30, max_retries=2)
 
 
 @lru_cache
@@ -86,12 +88,12 @@ def understand(agent_line, customer_text, booked_slot) -> Reply:
     })
 
 
-def answer_from_faq(question, language) -> FaqAnswer:
+def answer_from_faq(question, language, appliance) -> FaqAnswer:
     """RAG: find the 3 closest entries, then let the model answer from those entries only."""
-    entries = _faq_index().as_retriever(search_kwargs={"k": 3}).invoke(question)
+    entries = _faq_index().as_retriever(search_kwargs={"k": 3}).invoke(f"{question} ({appliance})")
     chain = FAQ_PROMPT | _chat().with_structured_output(FaqAnswer)
     return chain.invoke({
-        "question": question,
+        "question": question, "appliance": appliance,
         "language": "Hindi" if language == "hi" else "English",
         "entries": "\n\n".join(entry.page_content for entry in entries),
     })

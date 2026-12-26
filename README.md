@@ -111,11 +111,36 @@ db.calls.find({ handoff: { $ne: null } }, { visit_id: 1, customer: 1, handoff: 1
 
 ### One saved document
 
-TODO_DOCUMENT
+From a real run (`python -m voice_agent document 7`). The time on each line is left out here to keep it short.
+
+```json
+{
+  "_id": "call-3611ca2d",
+  "visit_id": 7,
+  "customer": "Priya Nair",
+  "started_at": "2026-12-26 16:35:52",
+  "transcript": [
+    {"speaker": "agent", "text": "Hello Priya Nair, this is the repair service, about your water purifier visit at 2 to 4 PM. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."},
+    {"speaker": "customer", "text": "1"},
+    {"speaker": "agent", "text": "Thank you. Please tell me the problem with the appliance, a landmark near your address, and the time slot you prefer. Your booked slot is 2 to 4 PM."},
+    {"speaker": "customer", "text": "How much will the repair cost?"},
+    {"speaker": "agent", "text": "I do not have that information. I will ask a team member to get back to you on this."},
+    {"speaker": "agent", "text": "What is the problem with the appliance?"},
+    {"speaker": "customer", "text": "The water tastes bad. We are behind the Shiv temple. Same time is fine."},
+    {"speaker": "agent", "text": "Your visit is confirmed for tomorrow, 2 to 4 PM, with Ravi. Please be at home. Thank you."}
+  ],
+  "extracted": [
+    {"text": "How much will the repair cost?", "json": {"intent": "none", "appliance_problem": null, "address_landmark": null, "preferred_slot": null, "slot_unclear": false, "other_day": false, "question": "How much will the repair cost?", "do_not_call": false, "safety_risk": false, "language": "en"}},
+    {"text": "The water tastes bad. We are behind the Shiv temple. Same time is fine.", "json": {"intent": "confirm", "appliance_problem": "water tastes bad", "address_landmark": "behind the Shiv temple", "preferred_slot": "14-16", "slot_unclear": false, "other_day": false, "question": null, "do_not_call": false, "safety_risk": false, "language": "en"}}
+  ],
+  "handoff": {"reason": "Question we could not answer: How much will the repair cost?", "priority": "normal"}
+}
+```
 
 ## LangSmith traces
 
-TODO_TRACES
+- **Successful run:** case 5, the customer asks for a full slot and accepts a free one. TODO_LINK_1
+- **Failed run:** the Gemini call failed with `429 RESOURCE_EXHAUSTED`, a real rate limit error on the free tier while many calls ran quickly. The graph caught it, kept the slot and sent the case to a human. So the model step is red, but the call itself ended safely. TODO_LINK_2
 
 ## Training samples
 
@@ -127,4 +152,6 @@ TODO_TRACES
 - Any technician can repair any appliance. Real skills and travel time are not considered.
 - A second try after no answer happens straight away. A real system would wait before calling again.
 - The two databases are not updated in one transaction. PostgreSQL is written first, because the booking matters more than the log.
+- The Gemini free tier limits calls per minute. When the limit is hit, the customer goes to a human.
+- If a customer asks two questions at once, the agent may pass both to a human even when the FAQ has the answers.
 - The safety word list is strict, so "there is no burning smell" also goes to a human.

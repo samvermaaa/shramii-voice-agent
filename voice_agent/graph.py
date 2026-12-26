@@ -193,10 +193,11 @@ def next_step(state):
 def answer_question(state: CallState, runtime: Runtime[Phone]):
     question = state["question"]
     try:
-        result = model.answer_from_faq(question, state["language"])
+        result = model.answer_from_faq(question, state["language"], state["visit"]["appliance"])
         found, answer = result.found, result.answer
-    except Exception:
+    except Exception as error:
         found, answer = False, ""
+        question += f" (the FAQ search failed: {type(error).__name__})"
     if found:
         runtime.context.say(answer)
         return next_step({**state, "question": None})
@@ -251,7 +252,7 @@ def finish(state, phone, outcome, reason, message, **values):
         phone.say(messages.render("do_not_call", state["language"]))
     if state["open_question"]:
         # The visit is settled, but somebody still owes the customer an answer.
-        done |= handoff(f"Question not covered by the FAQ: {state['open_question']}", say=None)
+        done |= handoff(f"Question we could not answer: {state['open_question']}", say=None)
     return done
 
 
@@ -268,7 +269,7 @@ def human_handoff(state: CallState, runtime: Runtime[Phone]):
         outcome = "needs_human"
         if state["not_home"]:
             postgres.release_slot(visit["id"], outcome)
-            reason += f" Nobody will be home at {visit['slot']}, so that slot is free."
+            reason += f" The customer cannot make {visit['slot']}, so that slot is free."
         else:
             postgres.hold_for_human(visit["id"], reason)
     mongo.set_handoff(phone.call_id, reason, case["priority"])
