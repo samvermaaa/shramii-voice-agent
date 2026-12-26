@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: voice_agent
+    ports: ["127.0.0.1:5433:5432"]
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:27018:27017"]
