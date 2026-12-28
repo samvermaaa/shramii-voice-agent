@@ -7,7 +7,7 @@ flowchart LR
     B["Booking platform<br/>(owns visits and slots)"] -- "1. webhook: visit.created,<br/>visit.changed" --> A["Voice agent API"]
     A --> J[("Job queue<br/>calls to make")]
     J --> W["Call worker<br/>(LangGraph)"]
-    W <-- "2. start call, play text,<br/>key press and speech webhooks" --> T["Telephony + speech<br/>(Twilio or Exotel)"]
+    W <-- "2. start call, play text,<br/>key press and<br/>speech webhooks" --> T["Telephony + speech<br/>(Twilio or Exotel)"]
     W --> P[("PostgreSQL")]
     W --> M[("MongoDB")]
     W -- "3. confirm, cancel or move" --> B

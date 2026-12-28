@@ -13,15 +13,15 @@ flowchart TD
     H["<b>Human handoff</b><br/>saves the reason and priority"]
     E([End call])
 
-    C -- "no answer or wrong key, first time" --> C
+    C -- "no answer or<br/>wrong key, first time" --> C
     C -- "1, 3 or spoken words" --> D
     C -- "2 cancel" --> S
-    C -- "no answer or wrong key twice,<br/>or on the do-not-call list" --> H
+    C -- "no answer or<br/>wrong key twice,<br/>or on the do-not-call list" --> H
 
     D -- "something is missing" --> D
     D -- "customer asked a question" --> Q
     D -- "enough details, or cancel" --> S
-    D -- "danger, still unclear, another day,<br/>do not call, or model failed" --> H
+    D -- "danger, still unclear,<br/>another day,<br/>do not call, or model failed" --> H
 
     Q -- "carry on with the call" --> D
     Q -- "nothing left to ask" --> S
