@@ -139,8 +139,8 @@ From a real run (`python -m voice_agent document 7`). The time on each line is l
 
 ## LangSmith traces
 
-- **Successful run:** case 5, the customer asks for a full slot and accepts a free one. TODO_LINK_1
-- **Failed run:** the Gemini call failed with `429 RESOURCE_EXHAUSTED`, a real rate limit error on the free tier while many calls ran quickly. The graph caught it, kept the slot and sent the case to a human. So the model step is red, but the call itself ended safely. TODO_LINK_2
+- **Successful run:** case 5, the customer asks for a full slot and accepts a free one. [Open the trace](https://smith.langchain.com/public/df3ae9b6-ec43-4c43-b1a8-4ebd67382227/r)
+- **Failed run:** the Gemini call failed with `429 RESOURCE_EXHAUSTED`, a real rate limit error on the free tier while many calls ran quickly. The graph caught it, kept the slot and sent the case to a human. So the model step is red, but the call itself ended safely. [Open the trace](https://smith.langchain.com/public/5fa8622d-cf6c-4e24-8ab2-9be5f3235634/r)
 
 ## Training samples
 
